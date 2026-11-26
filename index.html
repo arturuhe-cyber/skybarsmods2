@@ -17,7 +17,7 @@
 html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}
 body{
-  margin:0;height:100%;min-height:100%;overflow:hidden;color:var(--text);
+  margin:0;min-height:100%;overflow-x:hidden;color:var(--text);
   font-family:'Rubik',system-ui,sans-serif;background:var(--bg);
   background-image:
     radial-gradient(ellipse at 50% 35%,#241a52 0%,transparent 60%),
@@ -25,7 +25,7 @@ body{
     linear-gradient(90deg,rgba(34,240,255,.06) 1px,transparent 1px);
   background-size:auto,48px 48px,48px 48px;
 }
-main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,20px);padding:16px;text-align:center}
+main{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,20px);padding:16px;text-align:center}
 #stage{width:min(100%,900px);height:min(46vh,420px);cursor:grab;touch-action:pan-y}
 #stage canvas{display:block;width:100%;height:100%}
 h1.fallback{font-family:'Press Start 2P',monospace;font-size:clamp(20px,5vw,40px);margin:0;color:var(--cyan);text-shadow:0 0 18px var(--cyan)}
@@ -53,6 +53,27 @@ p.desc b{color:var(--text);font-weight:500}
   transform:translateX(-120%);
 }
 .join:hover::after,.join:focus-visible::after{transform:translateX(120%);transition:transform .6s}
+
+.stats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:10px}
+.stat{display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(18,16,42,.8);border:2px solid #2b2760;font-size:14px;color:var(--muted)}
+.stat b{font-family:'Press Start 2P',monospace;font-size:14px;color:var(--text);min-width:2ch}
+.dot{width:12px;height:12px;display:inline-block}
+.dot.on{background:var(--lime);box-shadow:0 0 10px var(--lime)}
+.dot.idle{background:#ffc933;box-shadow:0 0 10px #ffc933}
+.dot.off{background:#6b6890}
+.note{margin:0;font-size:12px;color:#6f6c99;min-height:1.2em}
+.help{color:var(--cyan);font-size:14px;text-underline-offset:4px}
+.help:hover{color:var(--magenta)}
+.support{max-width:760px;margin:0 auto;padding:72px 20px 96px;text-align:center}
+.support h2{font-family:'Press Start 2P',monospace;font-size:clamp(18px,4vw,26px);color:var(--magenta);text-shadow:0 0 16px var(--magenta);margin:0 0 18px}
+.support p{color:var(--muted);line-height:1.6;margin:0 auto 28px;max-width:560px}
+.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:32px;text-align:left}
+.topic{padding:18px;background:rgba(18,16,42,.8);border:2px solid #2b2760;border-left:4px solid var(--cyan)}
+.topic:nth-child(2){border-left-color:var(--magenta)}
+.topic:nth-child(3){border-left-color:var(--lime)}
+.topic h3{margin:0 0 6px;font-size:16px;font-weight:500;color:var(--text)}
+.topic span{font-size:14px;color:var(--muted);line-height:1.5}
+.join.small{padding:16px 30px;font-size:clamp(11px,2.6vw,14px)}
 @media (prefers-reduced-motion:reduce){.join,.join::after{transition:none}}
 </style>
 </head>
@@ -62,7 +83,25 @@ p.desc b{color:var(--text);font-weight:500}
   <div id="stage"><h1 class="fallback" id="fb" hidden>SkyBars [Моды]</h1></div>
   <p class="desc">Сообщество для тех, кто любит <b>моды для Minecraft</b>: новые сборки, обзоры, помощь с установкой и сервер, где всё это можно сразу попробовать.</p>
   <a class="join" id="joinBtn" href="https://discord.gg/NnQQ99CspA" target="_blank" rel="noopener noreferrer">Присоединиться</a>
+  <div class="stats" aria-live="polite">
+    <div class="stat"><i class="dot on"></i><b id="sOn">…</b><span>в сети</span></div>
+    <div class="stat"><i class="dot idle"></i><b id="sIdle">…</b><span>спят</span></div>
+    <div class="stat"><i class="dot off"></i><b id="sOff">…</b><span>не в сети</span></div>
+  </div>
+  <p class="note" id="sNote"></p>
+  <a class="help" href="#support">Нужна помощь? Поддержка</a>
 </main>
+
+<section class="support" id="support">
+  <h2>Поддержка</h2>
+  <p>Не получается установить мод, игра вылетает или есть идея для проекта? Напишите в Discord: модераторы и участники помогут.</p>
+  <div class="topics">
+    <div class="topic"><h3>Установка модов</h3><span>Forge, Fabric, версии игры и совместимость.</span></div>
+    <div class="topic"><h3>Вылеты и ошибки</h3><span>Приложите лог игры, и мы разберём причину.</span></div>
+    <div class="topic"><h3>Идеи и баги</h3><span>Предложите мод или сообщите о проблеме.</span></div>
+  </div>
+  <a class="join small" href="https://discord.gg/NnQQ99CspA" target="_blank" rel="noopener noreferrer">Написать в поддержку</a>
+</section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -161,6 +200,34 @@ p.desc b{color:var(--text);font-weight:500}
   if(document.fonts&&document.fonts.load){
     Promise.all([document.fonts.load("96px 'Press Start 2P'","SkyBars Моды")]).then(go,go);
   }else go();
+})();
+</script>
+
+<script>
+(function(){
+  var INVITE='NnQQ99CspA';
+  var $=function(id){return document.getElementById(id);};
+  function set(a,b,c,note){$('sOn').textContent=a;$('sIdle').textContent=b;$('sOff').textContent=c;$('sNote').textContent=note||'';}
+  async function load(){
+    try{
+      var d=await (await fetch('https://discord.com/api/v10/invites/'+INVITE+'?with_counts=true')).json();
+      var total=d.approximate_member_count,pres=d.approximate_presence_count;
+      if(typeof total!=='number')throw 0;
+      var idle=null,approx=false;
+      try{
+        var w=await (await fetch('https://discord.com/api/guilds/'+d.guild.id+'/widget.json')).json();
+        if(w&&w.members&&w.members.length){
+          var n=w.members.filter(function(m){return m.status==='idle';}).length;
+          idle=n;
+          if(w.members.length<pres){idle=Math.round(n/w.members.length*pres);approx=true;}
+        }
+      }catch(e){}
+      var on=idle===null?pres:Math.max(pres-idle,0);
+      set(on,idle===null?'—':(approx?'~':'')+idle,Math.max(total-pres,0),
+        idle===null?'Чтобы видеть «спят», включите виджет сервера в настройках Discord.':'Всего участников: '+total);
+    }catch(e){set('—','—','—','Не удалось загрузить статистику Discord.');}
+  }
+  load();setInterval(load,60000);
 })();
 </script>
 </body>
