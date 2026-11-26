@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SkyBars [Моды]</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#07070f; --bg2:#12102a; --text:#e9e7ff; --muted:#9a96c4;
+  --cyan:#22f0ff; --magenta:#ff2bd6; --lime:#7dff5a;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:dark;
+}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{
+  margin:0;height:100%;min-height:100%;overflow:hidden;color:var(--text);
+  font-family:'Rubik',system-ui,sans-serif;background:var(--bg);
+  background-image:
+    radial-gradient(ellipse at 50% 35%,#241a52 0%,transparent 60%),
+    linear-gradient(rgba(34,240,255,.06) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(34,240,255,.06) 1px,transparent 1px);
+  background-size:auto,48px 48px,48px 48px;
+}
+main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,20px);padding:16px;text-align:center}
+#stage{width:min(100%,900px);height:min(46vh,420px);cursor:grab;touch-action:pan-y}
+#stage canvas{display:block;width:100%;height:100%}
+h1.fallback{font-family:'Press Start 2P',monospace;font-size:clamp(20px,5vw,40px);margin:0;color:var(--cyan);text-shadow:0 0 18px var(--cyan)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+p.desc{max-width:520px;margin:0;font-size:clamp(15px,2.4vw,18px);line-height:1.6;color:var(--muted)}
+p.desc b{color:var(--text);font-weight:500}
+.join{
+  position:relative;display:inline-block;margin-top:8px;padding:20px 44px;
+  font-family:'Press Start 2P',monospace;font-size:clamp(13px,3vw,17px);letter-spacing:.04em;
+  color:#06060d;text-decoration:none;background:var(--lime);
+  border:3px solid #06060d;
+  box-shadow:0 6px 0 #3aa81f,0 0 0 3px var(--lime),0 0 26px rgba(125,255,90,.45);
+  transition:transform .12s,box-shadow .12s,background .12s;
+  image-rendering:pixelated;
+}
+.join:hover,.join:focus-visible{
+  background:var(--cyan);transform:translateY(-3px);
+  box-shadow:0 9px 0 #0e8f99,0 0 0 3px var(--cyan),0 0 44px rgba(34,240,255,.8),0 0 90px rgba(255,43,214,.35);
+  outline:none;
+}
+.join:active{transform:translateY(5px);box-shadow:0 1px 0 #0e8f99,0 0 0 3px var(--cyan),0 0 30px rgba(34,240,255,.8)}
+.join::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.65) 50%,transparent 65%);
+  transform:translateX(-120%);
+}
+.join:hover::after,.join:focus-visible::after{transform:translateX(120%);transition:transform .6s}
+@media (prefers-reduced-motion:reduce){.join,.join::after{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1 class="sr">SkyBars [Моды]</h1>
+  <div id="stage"><h1 class="fallback" id="fb" hidden>SkyBars [Моды]</h1></div>
+  <p class="desc">Сообщество для тех, кто любит <b>моды для Minecraft</b>: новые сборки, обзоры, помощь с установкой и сервер, где всё это можно сразу попробовать.</p>
+  <a class="join" id="joinBtn" href="https://discord.gg/NnQQ99CspA" target="_blank" rel="noopener noreferrer">Присоединиться</a>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  var stage=document.getElementById('stage'), fb=document.getElementById('fb');
+  if(!window.THREE){fb.hidden=false;return;}
+  var renderer;
+  try{renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});}
+  catch(e){fb.hidden=false;return;}
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  stage.appendChild(renderer.domElement);
+
+  var scene=new THREE.Scene();
+  var camera=new THREE.PerspectiveCamera(40,2,0.1,100);
+  camera.position.set(0,0,12);
+
+  scene.add(new THREE.AmbientLight(0x6a64a8,0.9));
+  var l1=new THREE.PointLight(0x22f0ff,2.2,40);l1.position.set(-6,4,8);scene.add(l1);
+  var l2=new THREE.PointLight(0xff2bd6,2.2,40);l2.position.set(6,-3,8);scene.add(l2);
+
+  var logo=new THREE.Group();scene.add(logo);
+
+  function makeFace(){
+    var c=document.createElement('canvas');c.width=1536;c.height=512;
+    var x=c.getContext('2d');
+    x.fillStyle='#0d0b22';x.fillRect(0,0,c.width,c.height);
+    for(var i=0;i<c.width;i+=32)for(var j=0;j<c.height;j+=32){
+      if((i/32+j/32)%2===0){x.fillStyle='rgba(255,255,255,.025)';x.fillRect(i,j,32,32);}
+    }
+    x.textAlign='center';x.textBaseline='middle';
+    var f="'Press Start 2P',monospace";
+    x.font='96px '+f;
+    x.shadowColor='#22f0ff';x.shadowBlur=30;x.fillStyle='#22f0ff';
+    x.fillText('SkyBars',c.width/2,190);
+    x.font='84px '+f;
+    x.shadowColor='#ff2bd6';x.fillStyle='#ff2bd6';
+    x.fillText('[Моды]',c.width/2,350);
+    var t=new THREE.CanvasTexture(c);t.anisotropy=8;return t;
+  }
+  var faceMat=new THREE.MeshStandardMaterial({map:makeFace(),roughness:.5,metalness:.2});
+  var sideMat=new THREE.MeshStandardMaterial({color:0x1b1744,roughness:.6,metalness:.3});
+  var slab=new THREE.Mesh(new THREE.BoxGeometry(9,3,1),
+    [sideMat,sideMat,sideMat,sideMat,faceMat,sideMat]);
+  logo.add(slab);
+  var edges=new THREE.LineSegments(new THREE.EdgesGeometry(slab.geometry),
+    new THREE.LineBasicMaterial({color:0x22f0ff}));
+  logo.add(edges);
+
+  // blocky corner cubes (Minecraft-style voxels)
+  var colors=[0x7dff5a,0x22f0ff,0xff2bd6];
+  var cubes=[];
+  var cg=new THREE.BoxGeometry(.55,.55,.55);
+  for(var i=0;i<18;i++){
+    var m=new THREE.Mesh(cg,new THREE.MeshStandardMaterial({color:colors[i%3],emissive:colors[i%3],emissiveIntensity:.5,roughness:.4}));
+    var a=Math.random()*Math.PI*2, r=5.6+Math.random()*1.6;
+    m.userData={a:a,r:r,y:(Math.random()-.5)*4.2,z:(Math.random()-.5)*3,s:.15+Math.random()*.3};
+    m.scale.setScalar(.5+Math.random()*.8);
+    logo.add(m);cubes.push(m);
+  }
+
+  var tx=0,ty=0,cx=0,cy=0;
+  function pointer(e){
+    var p=e.touches?e.touches[0]:e;
+    tx=(p.clientX/innerWidth-.5)*2;ty=(p.clientY/innerHeight-.5)*2;
+  }
+  addEventListener('mousemove',pointer);
+  addEventListener('touchmove',pointer,{passive:true});
+
+  function resize(){
+    var w=stage.clientWidth,h=stage.clientHeight;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;
+    camera.position.z=Math.max(12,15*(2.1/camera.aspect)*.55+4);
+    camera.updateProjectionMatrix();
+  }
+  addEventListener('resize',resize);resize();
+
+  var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var clock=new THREE.Clock();
+  function loop(){
+    var t=clock.getElapsedTime();
+    cx+=(tx-cx)*.06;cy+=(ty-cy)*.06;
+    logo.rotation.y=cx*.7+(reduce?0:Math.sin(t*.6)*.25);
+    logo.rotation.x=cy*.35+(reduce?0:Math.sin(t*.8)*.06);
+    logo.position.y=reduce?0:Math.sin(t*1.2)*.15;
+    if(!reduce)cubes.forEach(function(m){
+      var d=m.userData,a=d.a+t*d.s;
+      m.position.set(Math.cos(a)*d.r*.85,d.y+Math.sin(t+d.a)*.3,Math.sin(a)*d.r*.4+d.z);
+      m.rotation.x=t*d.s*2;m.rotation.y=t*d.s*3;
+    });
+    renderer.render(scene,camera);
+    requestAnimationFrame(loop);
+  }
+  // wait for pixel font so the canvas texture uses it
+  var go=function(){faceMat.map=makeFace();faceMat.needsUpdate=true;loop();};
+  if(document.fonts&&document.fonts.load){
+    Promise.all([document.fonts.load("96px 'Press Start 2P'","SkyBars Моды")]).then(go,go);
+  }else go();
+})();
+</script>
+</body>
+</html>
