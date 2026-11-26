@@ -71,7 +71,6 @@ textarea:focus{outline:none;border-color:var(--cyan)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script>
-(function(){
   var $=function(id){return document.getElementById(id);};
   if(!window.FIREBASE_CONFIG||String(FIREBASE_CONFIG.apiKey).indexOf('ВСТАВЬТЕ')===0){
     $('lmsg').textContent='Сначала заполните firebase-config.js.';$('btnIn').hidden=true;return;
@@ -81,20 +80,12 @@ textarea:focus{outline:none;border-color:var(--cyan)}
   var unList=null,unMsgs=null,cur=null,curStatus='open';
 
   $('btnIn').onclick=function(){
-    var provider=new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(provider).catch(function(e){
-      $('lmsg').textContent='Ошибка: '+(e.code||'')+' '+(e.message||'');
+    $('lmsg').textContent='Открываю окно входа...';
+    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){
+      $('lmsg').textContent='Ошибка: '+(e.code||'')+' '+(e.message||e);
     });
   };
   $('btnOut').onclick=function(){auth.signOut();};
-    if(unList){unList();unList=null;} if(unMsgs){unMsgs();unMsgs=null;}
-    if(!u){$('app').hidden=true;$('login').style.display='flex';return;}
-    var ok=false;
-    try{ok=(await db.collection('staff').doc(u.email).get()).exists;}catch(e){}
-    if(!ok){
-      $('lmsg').textContent='У аккаунта '+u.email+' нет доступа. Попросите владельца добавить вас.';
-      auth.signOut();return;
-    }
     $('login').style.display='none';$('app').hidden=false;$('who').textContent=u.email;
     unList=db.collection('tickets').orderBy('updatedAt','desc').limit(100).onSnapshot(renderList);
   });
