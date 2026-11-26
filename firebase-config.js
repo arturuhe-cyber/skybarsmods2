@@ -1,6 +1,6 @@
- window.firebaseConfig = {
+window.FIREBASE_CONFIG = {
   apiKey: "AIzaSyCxyRUGGsHptPVDxCiB6hFDs8ae3MgXe6E",
-  authDomain: "artur-c5451.firebaseapp.com",
+  authDomain: "://firebaseapp.com",
   projectId: "artur-c5451",
   storageBucket: "artur-c5451.firebasestorage.app",
   messagingSenderId: "895196904483",
