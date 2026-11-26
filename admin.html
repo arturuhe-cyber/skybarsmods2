@@ -80,7 +80,7 @@ textarea:focus{outline:none;border-color:var(--cyan)}
   var auth=firebase.auth(),db=firebase.firestore(),TS=firebase.firestore.FieldValue.serverTimestamp;
   var unList=null,unMsgs=null,cur=null,curStatus='open';
 
-$('btnIn').onclick=function(){auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider()).catch(function(e){$('lmsg').textContent='Не удалось войти: '+e.code;});};
+$('btnIn').onclick=function(){auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(function(){return auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());}).catch(function(e){$('lmsg').textContent='Ошибка: '+(e.code||'')+' '+(e.message||e);});};
   $('btnOut').onclick=function(){auth.signOut();};
 
   auth.onAuthStateChanged(async function(u){
