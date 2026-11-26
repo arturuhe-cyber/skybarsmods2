@@ -66,9 +66,15 @@ textarea:focus{outline:none;border-color:var(--cyan)}
   </main>
 </div>
 
-<script src="firebase-app-compat.js"></script>
-<script src="firebase-auth-compat.js"></script>
-<script src="firebase-firestore-compat.js"></script>
+<script>
+(function(){
+  var base = 'https://cdnjs.cloudflare.' + 'com/ajax/libs/firebase/10.12.2/';
+  var files = ['firebase-app-compat.min.js', 'firebase-auth-compat.min.js', 'firebase-firestore-compat.min.js'];
+  files.forEach(function(f){
+    document.write('<scr' + 'ipt src="' + base + f + '"></scr' + 'ipt>');
+  });
+})();
+</script>
 <script src="firebase-config.js"></script>
 <script>
 (function(){
