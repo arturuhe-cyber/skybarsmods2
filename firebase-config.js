@@ -1,4 +1,4 @@
- const firebaseConfig = {
+ window.firebaseConfig = {
   apiKey: "AIzaSyCxyRUGGsHptPVDxCiB6hFDs8ae3MgXe6E",
   authDomain: "artur-c5451.firebaseapp.com",
   projectId: "artur-c5451",
