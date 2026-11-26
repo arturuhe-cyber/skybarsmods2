@@ -1,0 +1,47 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+
+    function isStaff() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && exists(/databases/$(db)/documents/staff/$(request.auth.token.email));
+    }
+
+    // Сотрудники: документ с ID = email. Создаётся только вручную в консоли Firebase.
+    match /staff/{email} {
+      allow read: if request.auth != null && request.auth.token.email == email;
+      allow write: if false;
+    }
+
+    match /tickets/{id} {
+      allow get: if true;          // доступ по секретному ID тикета
+      allow list: if isStaff();    // список всех тикетов видят только сотрудники
+
+      allow create: if request.resource.data.keys().hasOnly(['name','subject','status','lastFrom','createdAt','updatedAt'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.subject is string && request.resource.data.subject.size() <= 100
+        && request.resource.data.status == 'open'
+        && request.resource.data.lastFrom == 'user'
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      allow update: if isStaff()
+        || (resource.data.status == 'open'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt','lastFrom'])
+            && request.resource.data.lastFrom == 'user'
+            && request.resource.data.updatedAt == request.time);
+
+      match /messages/{mid} {
+        allow get, list: if true;
+        allow create: if request.resource.data.keys().hasOnly(['text','from','createdAt'])
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+          && request.resource.data.createdAt == request.time
+          && ((request.resource.data.from == 'user'
+                && getAfter(/databases/$(db)/documents/tickets/$(id)).data.status == 'open')
+              || (request.resource.data.from == 'staff' && isStaff()));
+      }
+    }
+  }
+}
