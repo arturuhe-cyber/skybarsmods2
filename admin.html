@@ -80,10 +80,13 @@ textarea:focus{outline:none;border-color:var(--cyan)}
   var auth=firebase.auth(),db=firebase.firestore(),TS=firebase.firestore.FieldValue.serverTimestamp;
   var unList=null,unMsgs=null,cur=null,curStatus='open';
 
-$('btnIn').onclick=function(){auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(function(){return auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());}).catch(function(e){$('lmsg').textContent='Ошибка: '+(e.code||'')+' '+(e.message||e);});};
+  $('btnIn').onclick=function(){
+    var provider=new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).catch(function(e){
+      $('lmsg').textContent='Ошибка: '+(e.code||'')+' '+(e.message||'');
+    });
+  };
   $('btnOut').onclick=function(){auth.signOut();};
-
-  auth.onAuthStateChanged(async function(u){
     if(unList){unList();unList=null;} if(unMsgs){unMsgs();unMsgs=null;}
     if(!u){$('app').hidden=true;$('login').style.display='flex';return;}
     var ok=false;
